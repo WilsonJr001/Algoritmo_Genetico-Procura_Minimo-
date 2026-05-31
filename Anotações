@@ -1,0 +1,87 @@
+			Anotações_Trabalho_GA
+			
+- na função objetivo optei por usar o genótipo de coordenadas de vetores, pois o genótipo binário se
+apresenta muito ineficiente para o problema. Além de que teramos que ficar fazendo conversões de
+binário para decimal.
+
+- na função fitness optei por usar um rankeamento dos indivíduos, dando uma nota boa para o melhor e 
+ir abaixondo até o pior que receberia zero. Desta maneira evitamos o problema do super_individuo, por
+conseguinte evitando uma convergencia prematura.
+
+- a seleção decidi fazer por torneio mesmo, por ser um metodo bem eficiente e concretizado na literatura de GAs
+
+- 
+
+
+import numpy as np
+
+def objective_function(x):
+    # Exemplo: f(x) = x^2 + 5 (O mínimo é em x=0)
+    return x**2 + 5
+
+def calculate_fitness(population):
+    # Calcula o valor da função para cada indivíduo
+    scores = np.array([objective_function(ind) for ind in population])
+    # Inverte para minimizar (menor score = maior fitness)
+    fitness = 1.0 / (scores + 1e-6)
+    return fitness
+
+def create_population(size, bounds):
+    # Gera população aleatória dentro dos limites [min, max]
+    return np.random.uniform(bounds[0], bounds[1], size)
+
+def selection(population, fitness, tournament_size=3):
+    # Seleção por torneio
+    selected_indices = np.random.choice(len(population), tournament_size, replace=False)
+    best_index = selected_indices[np.argmax(fitness[selected_indices])]
+    return population[best_index]
+
+def crossover(parent1, parent2, crossover_rate=0.8):
+    if np.random.rand() < crossover_rate:
+        # Exemplo simples: média dos pais
+        return (parent1 + parent2) / 2.0
+    return parent1
+
+def mutation(individual, bounds, mutation_rate=0.1):
+    if np.random.rand() < mutation_rate:
+        # Adiciona um pequeno ruído aleatório
+        noise = np.random.normal(0, 0.5)
+        individual = np.clip(individual + noise, bounds[0], bounds[1])
+    return individual
+
+def run_genetic_algorithm():
+    # Parâmetros
+    pop_size = 50
+    generations = 100
+    bounds = [-10, 10] # Limite de busca de x
+    
+    # 1. Iniciar População
+    population = create_population(pop_size, bounds)
+    best_solution = None
+    
+    # Loop das Gerações
+    for gen in range(generations):
+        fitness = calculate_fitness(population)
+        
+        # Salvar o melhor da geração atual
+        best_idx = np.argmax(fitness)
+        best_solution = population[best_idx]
+        
+        new_population = []
+        # 2. Criar nova população
+        for _ in range(pop_size):
+            parent1 = selection(population, fitness)
+            parent2 = selection(population, fitness)
+            
+            child = crossover(parent1, parent2)
+            child = mutation(child, bounds)
+            
+            new_population.append(child)
+            
+        population = np.array(new_population)
+        
+    print(f"Melhor ponto encontrado: x = {best_solution:.4f}")
+    print(f"Valor da função no ponto: Y = {objective_function(best_solution):.4f}")
+
+if __name__ == "__main__":
+    run_genetic_algorithm()
