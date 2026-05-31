@@ -10,6 +10,23 @@ conseguinte evitando uma convergencia prematura.
 
 - a seleção decidi fazer por torneio mesmo, por ser um metodo bem eficiente e concretizado na literatura de GAs
 
+- No crossover foi usada a seguinte lógica:
+	A Lógica Matemática do BLX-α
+
+	A ideia central é criar uma "área de vizinhança" ao redor dos pais. O parâmetro α (geralmente definido como 0.5)
+	 é o fator de inflação.
+
+		Imagine que estamos cruzando a coordenada X de dois pais.
+
+    		Nós medimos a distância absoluta entre o X do Pai 1 e o X do Pai 2.
+
+    		Multiplicamos essa distância por α (ex: 50%).
+
+    		"Esticamos" os limites permitidos para o filho nascer, adicionando essa margem para a esquerda do menor 
+    		pai e para a direita do maior pai.
+    		
+- Quanto a opção do tipo de mutação optei pela gaussiana
+
 - 
 
 
